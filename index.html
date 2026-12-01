@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0">
+    <title>Liseuse Sécurisée — École en ligne C.I.</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body oncontextmenu="return false;">
+
+    <!-- BANDEAU SUPÉRIEUR -->
+    <header class="topbar">
+        <div class="brand">
+            <span class="badge-vert">ÉCOLE EN LIGNE C.I.</span>
+            <span class="subtitle">Recueils Terminales C & D</span>
+        </div>
+        <div id="user-badge" class="user-badge hidden"></div>
+    </header>
+
+    <!-- ÉCRAN 1 : ACTIVATION PAR CODE UNIQUE -->
+    <main id="auth-screen" class="auth-container">
+        <div class="auth-card">
+            <div class="card-stripe"></div>
+            <h1>Accès aux Recueils</h1>
+            <p class="desc">
+                Entrez votre code personnel reçu après paiement.<br>
+                <strong>Attention :</strong> Ce code se verrouille définitivement sur ce téléphone lors de la première activation.
+            </p>
+
+            <form id="activation-form">
+                <input type="text" id="access-code" placeholder="Ex: ELCI-4829" autocomplete="off" required>
+                <button type="submit" id="btn-activate">Activer mon accès</button>
+            </form>
+
+            <p id="error-msg" class="error-msg hidden"></p>
+
+            <div class="contact-box">
+                Besoin d'un code d'accès ?<br>
+                <strong>WhatsApp : +225 05 4673 4573</strong>
+            </div>
+        </div>
+    </main>
+
+    <!-- ÉCRAN 2 : LISEUSE SÉCURISÉE -->
+    <section id="reader-screen" class="reader-container hidden">
+        
+        <!-- BASCULE EXERCICES / CORRIGÉS -->
+        <div class="doc-tabs">
+            <button id="tab-exercices" class="tab-btn active">📘 Exercices</button>
+            <button id="tab-corriges" class="tab-btn">✅ Corrigés</button>
+        </div>
+
+        <!-- Navigation rapide par chapitre -->
+        <nav class="chapter-bar">
+            <select id="chapter-select" aria-label="Choisir un chapitre"></select>
+        </nav>
+
+        <!-- Zone d'affichage de la page + filigrane dynamique -->
+        <div class="page-wrapper" id="page-wrapper">
+            <div class="watermark" id="dynamic-watermark"></div>
+            <img id="page-image" src="" alt="Page du recueil" draggable="false">
+        </div>
+
+        <!-- Contrôles de pagination -->
+        <footer class="reader-controls">
+            <button id="prev-page" class="nav-btn">◀ Précédent</button>
+            <div class="page-jump">
+                Page <input type="number" id="page-input" min="1" value="1"> / <span id="total-pages">132</span>
+            </div>
+            <button id="next-page" class="nav-btn">Suivant ▶</button>
+        </footer>
+    </section>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
