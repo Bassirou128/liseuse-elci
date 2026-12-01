@@ -89,6 +89,17 @@ body {
     cursor: pointer;
 }
 
+/* BANDEAU ALERTE NAVIGATEUR INTÉGRÉ */
+.inapp-banner {
+    background: #fef3c7;
+    color: #92400e;
+    border-bottom: 2px solid #f59e0b;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    text-align: center;
+}
+
 /* MODAL D'ACTIVATION */
 .modal-overlay {
     position: fixed;

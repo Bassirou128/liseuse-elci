@@ -101,7 +101,6 @@ function getUnlockedDocsMap() {
     const map = {};
     for (const entry of wallet.codes) {
         if (entry.revoked) continue;
-        // Compatibilité avec tes champs existants + futurs champs unlockedDocs (Option C)
         if (entry.accessExercices) map["exercices"] = entry;
         if (entry.accessCorriges) map["corriges"] = entry;
         if (Array.isArray(entry.unlockedDocs)) {
@@ -303,6 +302,13 @@ prevBtn.addEventListener("click", () => loadPage(currentPage - 1));
 nextBtn.addEventListener("click", () => loadPage(currentPage + 1));
 chapterSelect.addEventListener("change", (e) => loadPage(parseInt(e.target.value, 10)));
 pageInput.addEventListener("change", (e) => loadPage(parseInt(e.target.value, 10) || 1));
+
+// 9. DÉTECTION NAVIGATEUR INTÉGRÉ (WHATSAPP / FACEBOOK / INSTAGRAM)
+const ua = navigator.userAgent || navigator.vendor || window.opera;
+const isInAppBrowser = /FBAN|FBAV|Instagram|WhatsApp|Line|Snapchat/i.test(ua);
+if (isInAppBrowser) {
+    document.getElementById("inapp-warning").classList.remove("hidden");
+}
 
 // Initialisation
 renderCatalog();
