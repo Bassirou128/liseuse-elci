@@ -14,217 +14,296 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// CONFIGURATION DES DEUX DOCUMENTS
-const DOCS_CONFIG = {
-    exercices: {
+// 2. CATALOGUE DES DOCUMENTS (Ajouter ici vos futurs recueils !)
+const CATALOG = [
+    {
+        id: "exercices",
+        level: "Terminales C & D",
+        title: "Recueil d'Exercices — Mathématiques",
+        description: "132 pages d'exercices classés par chapitre selon le programme officiel.",
         folder: "pages-exercices",
         totalPages: 132,
         chapters: [
             { title: "Ch. 1 : Limites et continuité", page: 1 },
-            { title: "Ch. 2 : Probabilités conditionnelles", page: 14 },
-            { title: "Ch. 3 : Dérivabilité et études de fonctions", page: 28 },
-            { title: "Ch. 4 : Primitives et intégrales", page: 45 },
-            { title: "Ch. 5 : Fonctions logarithme népérien", page: 61 },
-            { title: "Ch. 6 : Nombres complexes", page: 76 },
-            { title: "Ch. 7 : Fonctions exponentielles et puissances", page: 86 },
-            { title: "Ch. 8 : Nombres complexes et transformations", page: 103 },
-            { title: "Ch. 9 : Suites numériques", page: 109 },
-            { title: "Ch. 10 : Statistiques à deux variables", page: 119 },
-            { title: "Ch. 11 : Équations différentielles", page: 126 }
+            { title: "Ch. 2 : Dérivabilité et étude de fonctions", page: 12 },
+            { title: "Ch. 3 : Primitives", page: 25 },
+            { title: "Ch. 4 : Fonctions logarithmes", page: 35 },
+            { title: "Ch. 5 : Fonctions exponentielles", page: 48 },
+            { title: "Ch. 6 : Suites numériques", page: 60 },
+            { title: "Ch. 7 : Calcul intégral", page: 72 },
+            { title: "Ch. 8 : Équations différentielles", page: 84 },
+            { title: "Ch. 9 : Nombres complexes", page: 95 },
+            { title: "Ch. 10 : Probabilités", page: 110 },
+            { title: "Ch. 11 : Statistiques", page: 122 }
         ]
     },
-    corriges: {
+    {
+        id: "corriges",
+        level: "Terminales C & D",
+        title: "Recueil des Corrigés Détaillés — Maths",
+        description: "327 pages de corrections rédigées étape par étape pour maîtriser chaque méthode.",
         folder: "pages-corriges",
         totalPages: 327,
         chapters: [
             { title: "Corrigés Ch. 1 : Limites et Continuité", page: 1 },
-            { title: "Corrigés Ch. 2 : Probabilités Conditionnelles", page: 47 },
-            { title: "Corrigés Ch. 3 : Dérivabilité et Études de fonctions", page: 73 },
-            { title: "Corrigés Ch. 4 : Primitives et Intégrales", page: 138 },
-            { title: "Corrigés Ch. 5 : Fonctions Logarithme Népérien", page: 172 },
-            { title: "Corrigés Ch. 6 : Nombres Complexes", page: 202 },
-            { title: "Corrigés Ch. 7 : Exponentielles & Puissances", page: 225 },
-            { title: "Corrigés Ch. 8 : Complexes & Transformations du plan", page: 262 },
-            { title: "Corrigés Ch. 9 : Suites Numériques", page: 277 },
-            { title: "Corrigés Ch. 10 : Statistiques à deux variables", page: 294 },
-            { title: "Corrigés Ch. 11 : Équations Différentielles", page: 312 }
+            { title: "Corrigés Ch. 2 : Dérivabilité et Étude de fonctions", page: 30 },
+            { title: "Corrigés Ch. 3 : Primitives", page: 65 },
+            { title: "Corrigés Ch. 4 : Fonctions Logarithmes", page: 90 },
+            { title: "Corrigés Ch. 5 : Fonctions Exponentielles", page: 125 },
+            { title: "Corrigés Ch. 6 : Suites Numériques", page: 160 },
+            { title: "Corrigés Ch. 7 : Calcul Intégral", page: 195 },
+            { title: "Corrigés Ch. 8 : Équations Différentielles", page: 225 },
+            { title: "Corrigés Ch. 9 : Nombres Complexes", page: 255 },
+            { title: "Corrigés Ch. 10 : Probabilités", page: 290 },
+            { title: "Corrigés Ch. 11 : Statistiques", page: 312 }
         ]
     }
-};
+];
 
+// 3. PROTECTIONS ANTI-CAPTURE ET PERTE DE FOCUS
+const privacyShield = document.getElementById("privacy-shield");
 
-const STORAGE_KEY = "elci_device_token";
+window.addEventListener("blur", () => privacyShield.classList.remove("hidden"));
+window.addEventListener("focus", () => privacyShield.classList.add("hidden"));
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) privacyShield.classList.remove("hidden");
+    else privacyShield.classList.add("hidden");
+});
 
-const authScreen = document.getElementById("auth-screen");
-const readerScreen = document.getElementById("reader-screen");
-const form = document.getElementById("activation-form");
-const errorMsg = document.getElementById("error-msg");
-const btnActivate = document.getElementById("btn-activate");
-const userBadge = document.getElementById("user-badge");
-const watermark = document.getElementById("dynamic-watermark");
-const tabExercices = document.getElementById("tab-exercices");
-const tabCorriges = document.getElementById("tab-corriges");
-const chapterSelect = document.getElementById("chapter-select");
+document.addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    // Blocage Ctrl+P (Imprimer), Ctrl+S (Sauvegarder), Ctrl+U (Code source), F12 / Ctrl+Shift+I
+    if ((e.ctrlKey || e.metaKey) && ["p", "s", "u"].includes(key)) {
+        e.preventDefault();
+    }
+    if (e.key === "F12" || ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c"].includes(key))) {
+        e.preventDefault();
+    }
+    // Touche Impr. Écran : voile immédiat + vidage presse-papier
+    if (e.key === "PrintScreen") {
+        privacyShield.classList.remove("hidden");
+        if (navigator.clipboard) navigator.clipboard.writeText("");
+        setTimeout(() => privacyShield.classList.add("hidden"), 1500);
+    }
+});
 
-let currentDoc = "exercices";
+// 4. GESTION DU PORTEFEUILLE D'ACCÈS LOCAL (MULTI-CODES)
+const STORAGE_KEY = "elci_library_wallet_v1";
+let wallet = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"codes":[]}');
+let activeDoc = null;
 let currentPage = 1;
-let userRights = { accessExercices: true, accessCorriges: true };
 
-function getOrCreateDeviceId() {
-    let deviceId = localStorage.getItem("elci_device_id");
-    if (!deviceId) {
-        deviceId = "DEV-" + crypto.randomUUID();
-        localStorage.setItem("elci_device_id", deviceId);
-    }
-    return deviceId;
+function saveWallet() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(wallet));
 }
 
-async function checkExistingSession() {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (!saved) return;
-
-    try {
-        const codeRef = doc(db, "codes", saved.code);
-        const snap = await getDoc(codeRef);
-
-        if (snap.exists() && snap.data().deviceId === saved.deviceId && !snap.data().revoked) {
-            const d = snap.data();
-            openReader(d.clientName, d.clientPhone, d.accessExercices !== false, d.accessCorriges !== false);
-        } else {
-            localStorage.removeItem(STORAGE_KEY);
+function getUnlockedDocsMap() {
+    const map = {};
+    for (const entry of wallet.codes) {
+        if (entry.revoked) continue;
+        // Compatibilité avec tes champs existants + futurs champs unlockedDocs (Option C)
+        if (entry.accessExercices) map["exercices"] = entry;
+        if (entry.accessCorriges) map["corriges"] = entry;
+        if (Array.isArray(entry.unlockedDocs)) {
+            entry.unlockedDocs.forEach(docId => { map[docId] = entry; });
         }
-    } catch (e) {
-        openReader(saved.clientName, saved.clientPhone, saved.accessExercices, saved.accessCorriges);
+        if (entry.allAccess) {
+            CATALOG.forEach(d => { map[d.id] = entry; });
+        }
     }
+    return map;
 }
 
-form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const rawCode = document.getElementById("access-code").value.trim().toUpperCase();
-    if (!rawCode) return;
+// 5. SYNCHRONISATION EN ARRIÈRE-PLAN (VÉRIFICATION RÉVOCATION)
+async function syncWalletWithFirebase() {
+    for (const entry of wallet.codes) {
+        try {
+            const snap = await getDoc(doc(db, "codes", entry.code));
+            if (!snap.exists() || snap.data().revoked === true) {
+                entry.revoked = true;
+            }
+        } catch (err) {
+            console.warn("Vérification réseau différée.");
+        }
+    }
+    saveWallet();
+    renderCatalog();
+}
 
-    btnActivate.disabled = true;
-    errorMsg.classList.add("hidden");
+// 6. RENDU DU CATALOGUE
+const catalogGrid = document.getElementById("catalog-grid");
+const userBadge = document.getElementById("user-badge");
+
+function renderCatalog() {
+    const unlockedMap = getUnlockedDocsMap();
+    const validEntry = wallet.codes.find(c => !c.revoked);
+
+    if (validEntry) {
+        userBadge.textContent = validEntry.clientName;
+        userBadge.classList.remove("hidden");
+    } else {
+        userBadge.classList.add("hidden");
+    }
+
+    catalogGrid.innerHTML = "";
+    CATALOG.forEach(item => {
+        const accessEntry = unlockedMap[item.id];
+        const isUnlocked = Boolean(accessEntry);
+
+        const card = document.createElement("div");
+        card.className = `doc-card ${isUnlocked ? "unlocked" : "locked"}`;
+        card.innerHTML = `
+            <div>
+                <span class="level-tag">${item.level}</span>
+                <h3>${item.title}</h3>
+                <p class="doc-meta">${item.description}</p>
+            </div>
+            <button class="card-btn ${isUnlocked ? "open" : "unlock"}">
+                ${isUnlocked ? "📖 Ouvrir le document" : "🔒 Débloquer avec un code"}
+            </button>
+        `;
+
+        card.querySelector("button").addEventListener("click", () => {
+            if (isUnlocked) {
+                openReader(item, accessEntry);
+            } else {
+                openAuthModal();
+            }
+        });
+
+        catalogGrid.appendChild(card);
+    });
+}
+
+// 7. MODAL D'ACTIVATION DE CODE
+const authModal = document.getElementById("auth-modal");
+const codeInput = document.getElementById("access-code-input");
+const activateBtn = document.getElementById("activate-btn");
+const errorMsg = document.getElementById("error-msg");
+
+function openAuthModal() {
+    errorMsg.textContent = "";
+    codeInput.value = "";
+    authModal.classList.remove("hidden");
+    codeInput.focus();
+}
+
+document.getElementById("open-code-modal-btn").addEventListener("click", openAuthModal);
+document.getElementById("close-modal-btn").addEventListener("click", () => authModal.classList.add("hidden"));
+
+activateBtn.addEventListener("click", async () => {
+    const rawCode = codeInput.value.trim().toUpperCase();
+    if (!rawCode) {
+        errorMsg.textContent = "Veuillez saisir votre code d'accès.";
+        return;
+    }
+
+    activateBtn.disabled = true;
+    activateBtn.textContent = "Vérification...";
+    errorMsg.textContent = "";
 
     try {
         const codeRef = doc(db, "codes", rawCode);
         const snap = await getDoc(codeRef);
 
         if (!snap.exists()) {
-            showError("Code invalide. Vérifiez la saisie ou contactez École en ligne C.I.");
-            return;
+            errorMsg.textContent = "Code invalide. Vérifiez l'orthographe.";
+        } else {
+            const data = snap.data();
+            if (data.revoked) {
+                errorMsg.textContent = "Ce code a été désactivé par l'administrateur.";
+            } else if (data.activated && !wallet.codes.some(c => c.code === rawCode)) {
+                errorMsg.textContent = "Accès refusé : ce code est déjà verrouillé sur un autre appareil.";
+            } else {
+                if (!data.activated) {
+                    await updateDoc(codeRef, {
+                        activated: true,
+                        activatedAt: new Date().toISOString()
+                    });
+                }
+                wallet.codes = wallet.codes.filter(c => c.code !== rawCode);
+                wallet.codes.push({
+                    code: rawCode,
+                    clientName: data.clientName || "Élève ELCI",
+                    clientPhone: data.clientPhone || "",
+                    revoked: false,
+                    accessExercices: Boolean(data.accessExercices),
+                    accessCorriges: Boolean(data.accessCorriges),
+                    unlockedDocs: data.unlockedDocs || [],
+                    allAccess: Boolean(data.allAccess)
+                });
+                saveWallet();
+                authModal.classList.add("hidden");
+                renderCatalog();
+            }
         }
-
-        const data = snap.data();
-        const currentDeviceId = getOrCreateDeviceId();
-
-        if (data.revoked) {
-            showError("Ce code a été suspendu.");
-            return;
-        }
-
-        if (data.activated && data.deviceId !== currentDeviceId) {
-            showError("Accès refusé : ce code est déjà verrouillé sur un autre téléphone.");
-            return;
-        }
-
-        if (!data.activated) {
-            await updateDoc(codeRef, {
-                activated: true,
-                deviceId: currentDeviceId,
-                activatedAt: new Date().toISOString()
-            });
-        }
-
-        const allowEx = data.accessExercices !== false;
-        const allowCor = data.accessCorriges !== false;
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            code: rawCode,
-            deviceId: currentDeviceId,
-            clientName: data.clientName,
-            clientPhone: data.clientPhone,
-            accessExercices: allowEx,
-            accessCorriges: allowCor
-        }));
-
-        openReader(data.clientName, data.clientPhone, allowEx, allowCor);
-
     } catch (err) {
-        showError("Erreur de connexion. Vérifiez votre internet pour la première activation.");
+        errorMsg.textContent = "Erreur de connexion. Vérifiez votre réseau internet.";
     } finally {
-        btnActivate.disabled = false;
+        activateBtn.disabled = false;
+        activateBtn.textContent = "Débloquer mes documents";
     }
 });
 
-function showError(msg) {
-    errorMsg.textContent = msg;
-    errorMsg.classList.remove("hidden");
-    btnActivate.disabled = false;
-}
+// 8. LISEUSE SÉCURISÉE & MULTI-FILIGRANE
+const catalogView = document.getElementById("catalog-view");
+const readerView = document.getElementById("reader-view");
+const chapterSelect = document.getElementById("chapter-select");
+const pageImage = document.getElementById("page-image");
+const pageInput = document.getElementById("page-input");
+const totalPagesSpan = document.getElementById("total-pages");
+const prevBtn = document.getElementById("prev-btn");
+const nextBtn = document.getElementById("next-btn");
+const watermarkLayer = document.getElementById("watermark-layer");
 
-function openReader(clientName, clientPhone, allowEx, allowCor) {
-    userRights = { accessExercices: allowEx, accessCorriges: allowCor };
+function openReader(docItem, accessEntry) {
+    activeDoc = docItem;
+    currentPage = 1;
 
-    authScreen.classList.add("hidden");
-    readerScreen.classList.remove("hidden");
+    document.getElementById("current-doc-title").textContent = docItem.title;
+    totalPagesSpan.textContent = docItem.totalPages;
+    pageInput.max = docItem.totalPages;
 
-    userBadge.textContent = clientName;
-    userBadge.classList.remove("hidden");
-    watermark.textContent = `${clientName} — ${clientPhone}`;
+    // Génération du multi-filigrane répété (4 lignes)
+    const wmText = `École en ligne C.I. • ${accessEntry.clientName} (${accessEntry.clientPhone}) • ${accessEntry.code}`;
+    watermarkLayer.innerHTML = Array(4).fill(`<div class="wm-item">${wmText}</div>`).join("");
 
-    if (!allowEx) tabExercices.classList.add("locked");
-    if (!allowCor) tabCorriges.classList.add("locked");
-
-    switchDocument(allowEx ? "exercices" : "corriges");
-}
-
-function switchDocument(docKey) {
-    if (docKey === "exercices" && !userRights.accessExercices) {
-        alert("Votre code donne uniquement accès aux Corrigés. Contactez École en ligne C.I. pour débloquer les Exercices.");
-        return;
-    }
-    if (docKey === "corriges" && !userRights.accessCorriges) {
-        alert("Votre code donne uniquement accès aux Exercices. Contactez École en ligne C.I. (+225 05 4673 4573) pour débloquer les Corrigés.");
-        return;
-    }
-
-    currentDoc = docKey;
-    tabExercices.classList.toggle("active", docKey === "exercices");
-    tabCorriges.classList.toggle("active", docKey === "corriges");
-
-    const cfg = DOCS_CONFIG[docKey];
-    document.getElementById("total-pages").textContent = cfg.totalPages;
-    document.getElementById("page-input").max = cfg.totalPages;
-
+    // Chapitres
     chapterSelect.innerHTML = "";
-    cfg.chapters.forEach(ch => {
+    docItem.chapters.forEach(ch => {
         const opt = document.createElement("option");
         opt.value = ch.page;
         opt.textContent = `${ch.title} (p. ${ch.page})`;
         chapterSelect.appendChild(opt);
     });
 
+    catalogView.classList.add("hidden");
+    readerView.classList.remove("hidden");
     loadPage(1);
 }
 
 function loadPage(num) {
-    const cfg = DOCS_CONFIG[currentDoc];
-    if (num < 1) num = 1;
-    if (num > cfg.totalPages) num = cfg.totalPages;
-    currentPage = num;
-
-    const padded = String(num).padStart(3, "0");
-    document.getElementById("page-image").src = `${cfg.folder}/page_${padded}.jpg`;
-    document.getElementById("page-input").value = num;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!activeDoc) return;
+    currentPage = Math.max(1, Math.min(num, activeDoc.totalPages));
+    const padded = String(currentPage).padStart(3, "0");
+    pageImage.src = `${activeDoc.folder}/page_${padded}.jpg`;
+    pageInput.value = currentPage;
+    prevBtn.disabled = currentPage <= 1;
+    nextBtn.disabled = currentPage >= activeDoc.totalPages;
+    document.getElementById("viewer-area").scrollTop = 0;
 }
 
-tabExercices.addEventListener("click", () => switchDocument("exercices"));
-tabCorriges.addEventListener("click", () => switchDocument("corriges"));
-document.getElementById("prev-page").addEventListener("click", () => loadPage(currentPage - 1));
-document.getElementById("next-page").addEventListener("click", () => loadPage(currentPage + 1));
-document.getElementById("page-input").addEventListener("change", (e) => loadPage(parseInt(e.target.value, 10)));
-chapterSelect.addEventListener("change", (e) => loadPage(parseInt(e.target.value, 10)));
+document.getElementById("back-catalog-btn").addEventListener("click", () => {
+    readerView.classList.add("hidden");
+    catalogView.classList.remove("hidden");
+    activeDoc = null;
+});
 
-checkExistingSession();
+prevBtn.addEventListener("click", () => loadPage(currentPage - 1));
+nextBtn.addEventListener("click", () => loadPage(currentPage + 1));
+chapterSelect.addEventListener("change", (e) => loadPage(parseInt(e.target.value, 10)));
+pageInput.addEventListener("change", (e) => loadPage(parseInt(e.target.value, 10) || 1));
+
+// Initialisation
+renderCatalog();
+syncWalletWithFirebase();

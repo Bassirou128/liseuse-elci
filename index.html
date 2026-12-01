@@ -2,72 +2,85 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0">
-    <title>Liseuse Sécurisée — École en ligne C.I.</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bibliothèque Numérique — École en ligne C.I.</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body oncontextmenu="return false;">
 
-    <!-- BANDEAU SUPÉRIEUR -->
-    <header class="topbar">
-        <div class="brand">
-            <span class="badge-vert">ÉCOLE EN LIGNE C.I.</span>
-            <span class="subtitle">Recueils Terminales C & D</span>
+    <!-- ÉCRAN DE PROTECTION ANTI-CAPTURE (FLOUTAGE PERTE DE FOCUS) -->
+    <div id="privacy-shield" class="privacy-shield hidden">
+        <div class="shield-box">
+            <h2>Contenu protégé</h2>
+            <p>École en ligne C.I. — Revenez sur la fenêtre pour afficher le document.</p>
         </div>
-        <div id="user-badge" class="user-badge hidden"></div>
-    </header>
+    </div>
 
-    <!-- ÉCRAN 1 : ACTIVATION PAR CODE UNIQUE -->
-    <main id="auth-screen" class="auth-container">
+    <!-- MODAL D'ACTIVATION DE CODE -->
+    <div id="auth-modal" class="modal-overlay hidden">
         <div class="auth-card">
-            <div class="card-stripe"></div>
-            <h1>Accès aux Recueils</h1>
-            <p class="desc">
-                Entrez votre code personnel reçu après paiement.<br>
-                <strong>Attention :</strong> Ce code se verrouille définitivement sur ce téléphone lors de la première activation.
+            <div class="brand-bar"></div>
+            <button id="close-modal-btn" class="close-modal" title="Fermer">✕</button>
+            <h1>Activer un code d'accès</h1>
+            <p class="subtitle">
+                Entrez le code reçu après votre paiement.<br>
+                <strong>Attention :</strong> Ce code se verrouille définitivement sur cet appareil.
             </p>
-
-            <form id="activation-form">
-                <input type="text" id="access-code" placeholder="Ex: ELCI-4829" autocomplete="off" required>
-                <button type="submit" id="btn-activate">Activer mon accès</button>
-            </form>
-
-            <p id="error-msg" class="error-msg hidden"></p>
-
-            <div class="contact-box">
-                Besoin d'un code d'accès ?<br>
+            <input type="text" id="access-code-input" placeholder="Ex: ELCI-8492" autocomplete="off" spellcheck="false">
+            <button id="activate-btn">Débloquer mes documents</button>
+            <p id="error-msg" class="error-text"></p>
+            <div class="help-footer">
+                Besoin d'un code ?<br>
                 <strong>WhatsApp : +225 05 4673 4573</strong>
             </div>
         </div>
+    </div>
+
+    <!-- EN-TÊTE GLOBAL -->
+    <header class="top-header">
+        <div class="header-left">
+            <span class="brand-title">ÉCOLE EN LIGNE C.I.</span>
+            <span class="doc-subtitle">Bibliothèque Numérique</span>
+        </div>
+        <div class="header-right">
+            <span id="user-badge" class="user-badge hidden"></span>
+            <button id="open-code-modal-btn" class="header-btn">+ Entrer un code</button>
+        </div>
+    </header>
+
+    <!-- VUE 1 : CATALOGUE MULTI-DOCUMENTS -->
+    <main id="catalog-view" class="catalog-container">
+        <div class="catalog-intro">
+            <h2>Nos Recueils & Supports de Cours</h2>
+            <p>Sélectionnez un document ci-dessous pour le consulter ou débloquez-le avec votre code personnel.</p>
+        </div>
+        <div id="catalog-grid" class="catalog-grid">
+            <!-- Généré automatiquement depuis DOCS_CONFIG -->
+        </div>
     </main>
 
-    <!-- ÉCRAN 2 : LISEUSE SÉCURISÉE -->
-    <section id="reader-screen" class="reader-container hidden">
-        
-        <!-- BASCULE EXERCICES / CORRIGÉS -->
-        <div class="doc-tabs">
-            <button id="tab-exercices" class="tab-btn active">📘 Exercices</button>
-            <button id="tab-corriges" class="tab-btn">✅ Corrigés</button>
-        </div>
-
-        <!-- Navigation rapide par chapitre -->
-        <nav class="chapter-bar">
+    <!-- VUE 2 : LISEUSE SÉCURISÉE -->
+    <section id="reader-view" class="reader-section hidden">
+        <div class="controls-bar">
+            <button id="back-catalog-btn" class="back-btn">← Catalogue</button>
+            <span id="current-doc-title" class="current-doc-label"></span>
             <select id="chapter-select" aria-label="Choisir un chapitre"></select>
-        </nav>
-
-        <!-- Zone d'affichage de la page + filigrane dynamique -->
-        <div class="page-wrapper" id="page-wrapper">
-            <div class="watermark" id="dynamic-watermark"></div>
-            <img id="page-image" src="" alt="Page du recueil" draggable="false">
         </div>
 
-        <!-- Contrôles de pagination -->
-        <footer class="reader-controls">
-            <button id="prev-page" class="nav-btn">◀ Précédent</button>
-            <div class="page-jump">
-                Page <input type="number" id="page-input" min="1" value="1"> / <span id="total-pages">132</span>
+        <div class="viewer-area" id="viewer-area">
+            <div class="page-wrapper" id="page-wrapper">
+                <img id="page-image" src="" alt="Page du recueil" draggable="false">
+                <div id="watermark-layer" class="watermark-layer"></div>
+                <div class="glass-shield"></div>
             </div>
-            <button id="next-page" class="nav-btn">Suivant ▶</button>
+        </div>
+
+        <footer class="bottom-nav">
+            <button id="prev-btn">◀ Précédent</button>
+            <div class="page-counter">
+                Page <input type="number" id="page-input" min="1" value="1"> / <span id="total-pages">0</span>
+            </div>
+            <button id="next-btn">Suivant ▶</button>
         </footer>
     </section>
 
