@@ -57,6 +57,58 @@ const CATALOG = [
             { title: "Corrigés Ch. 10 : Probabilités", page: 290 },
             { title: "Corrigés Ch. 11 : Statistiques", page: 312 }
         ]
+    },
+    {
+        id: "physique-exercices",
+        level: "Terminales C & D",
+        title: "Recueil d'Exercices — Sciences Physiques",
+        description: "171 pages d'exercices de Physique classés par chapitre selon le programme officiel.",
+        folder: "pages-physique-exercices",
+        totalPages: 171,
+        chapters: [
+            { title: "Ch. 1 : Cinématique du point matériel", page: 3 },
+            { title: "Ch. 2 : Mouvement du centre d'inertie d'un solide", page: 19 },
+            { title: "Ch. 3 : Interaction gravitationnelle", page: 37 },
+            { title: "Ch. 4 : Mouvements dans les champs g et E uniformes", page: 50 },
+            { title: "Ch. 5 : Oscillations mécaniques libres", page: 70 },
+            { title: "Ch. 6 : Champ magnétique", page: 86 },
+            { title: "Ch. 7 : Particule chargée dans un champ magnétique uniforme", page: 94 },
+            { title: "Ch. 8 : Loi de Laplace", page: 105 },
+            { title: "Ch. 9 : Auto-induction", page: 115 },
+            { title: "Ch. 10 : Montages dérivateur et intégrateur", page: 124 },
+            { title: "Ch. 11 : Oscillations électriques libres dans un circuit LC", page: 132 },
+            { title: "Ch. 12 : Circuit RLC série en régime sinusoïdal forcé", page: 140 },
+            { title: "Ch. 13 : Réactions nucléaires spontanées", page: 148 },
+            { title: "Ch. 14 : Réactions nucléaires provoquées", page: 154 },
+            { title: "Ch. 15 : Modèle ondulatoire de la lumière", page: 160 },
+            { title: "Ch. 16 : Modèle corpusculaire de la lumière", page: 166 }
+        ]
+    },
+    {
+        id: "physique-corriges",
+        level: "Terminales C & D",
+        title: "Recueil des Corrigés Détaillés — Physique",
+        description: "271 pages de corrections rédigées étape par étape pour maîtriser chaque méthode.",
+        folder: "pages-physique-corriges",
+        totalPages: 271,
+        chapters: [
+            { title: "Corrigés Ch. 1 : Cinématique du point matériel", page: 3 },
+            { title: "Corrigés Ch. 2 : Mouvement du centre d'inertie d'un solide", page: 28 },
+            { title: "Corrigés Ch. 3 : Interaction gravitationnelle", page: 54 },
+            { title: "Corrigés Ch. 4 : Mouvements dans les champs g et E uniformes", page: 75 },
+            { title: "Corrigés Ch. 5 : Oscillations mécaniques libres", page: 99 },
+            { title: "Corrigés Ch. 6 : Champ magnétique", page: 123 },
+            { title: "Corrigés Ch. 7 : Particule chargée dans un champ magnétique uniforme", page: 137 },
+            { title: "Corrigés Ch. 8 : Loi de Laplace", page: 156 },
+            { title: "Corrigés Ch. 9 : Auto-induction", page: 172 },
+            { title: "Corrigés Ch. 10 : Montages dérivateur et intégrateur", page: 188 },
+            { title: "Corrigés Ch. 11 : Oscillations électriques libres dans un circuit LC", page: 206 },
+            { title: "Corrigés Ch. 12 : Circuit RLC série en régime sinusoïdal forcé", page: 220 },
+            { title: "Corrigés Ch. 13 : Réactions nucléaires spontanées", page: 235 },
+            { title: "Corrigés Ch. 14 : Réactions nucléaires provoquées", page: 245 },
+            { title: "Corrigés Ch. 15 : Modèle ondulatoire de la lumière", page: 254 },
+            { title: "Corrigés Ch. 16 : Modèle corpusculaire de la lumière", page: 263 }
+        ]
     }
 ];
 

@@ -90,5 +90,36 @@
     </section>
 
     <script type="module" src="app.js"></script>
+    <script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+    const urlCode = params.get("code");
+
+    if (urlCode && urlCode.trim().length >= 4) {
+      const cleanCode = urlCode.trim().toUpperCase();
+
+      // 1. Ouvre la fenêtre d'activation si un bouton "+ Entrer un code" existe
+      const openBtn = document.querySelector("[onclick*='open'], #btn-open-code, .open-code-btn");
+      if (openBtn) openBtn.click();
+
+      // 2. Remplit automatiquement le champ de saisie du code
+      setTimeout(() => {
+        const input = document.querySelector("input[type='text']");
+        if (input) {
+          input.value = cleanCode;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+
+          // 3. Clique automatiquement sur "Débloquer mes documents"
+          const submitBtn = Array.from(document.querySelectorAll("button"))
+            .find(b => b.textContent.toLowerCase().includes("débloquer"));
+          if (submitBtn) submitBtn.click();
+        }
+      }, 300);
+
+      // 4. Nettoie l'URL dans la barre d'adresse pour plus de propreté
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  });
+</script>
 </body>
 </html>
